@@ -32,14 +32,20 @@ import {generateToken} from "../lib/utilis.js";
 
         })
         if(newUser){
-            generateToken(newUser.id, res);
-            await newUser.save();
+            //before code rabbit
+            //generateToken(newUser.id, res);
+            //await newUser.save();
+            
+            //after code rabbit
+            //persist the user to the database and generate a token
+        const savedUser = await newUser.save();
+        generateToken(savedUser._id, res);
 
             res.status(201).json({
-                _id: newUser.id,
-                fullName: newUser.fullName,
-                email: newUser.email,
-                profilePicture: newUser.profilePicture
+                _id: savedUser._id,
+                fullName: savedUser.fullName,
+                email: savedUser.email,
+                profilePicture: savedUser.profilePicture
             });
 
         }else{

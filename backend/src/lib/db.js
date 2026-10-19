@@ -2,7 +2,10 @@ import mongoose from "mongoose";
 
 export const connectDB = async () => {
     try {
-        const conn =await mongoose.connect(process.env.Mongoose_URL);
+        const { MONGOOSE_URI } = process.env;
+        if (!MONGOOSE_URI) throw new error("Mongoose_URL is not")
+
+        const conn =await mongoose.connect(process.env.MONGOOSE_URI);
         console.log("MONGOOSE CONNECTED", conn.connection.host);
     }   catch (error) {
         console.error("Error connecting to MongoDB:", error);
