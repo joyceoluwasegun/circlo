@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import path from "path";
+import {connectDB} from "./lib/db.js";
 
 
 
@@ -12,6 +13,8 @@ const app = express();
 const _dirname = path.resolve();
 
 const PORT = process.env.PORT || 3000;
+
+app.use(express.json());// req.bodys
 
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
@@ -27,8 +30,7 @@ app.get("*", (req, res) => {
 
 }
 
-
-app.listen(PORT, () => console.log(`server is running on port: ${PORT}`));
-
-
-
+app.listen(PORT, () => {
+    console.log(`server is running on port: ${PORT}`);
+    connectDB();
+});
