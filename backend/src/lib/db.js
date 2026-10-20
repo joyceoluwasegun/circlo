@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 export const connectDB = async () => {
     try {
         const { MONGOOSE_URI } = process.env;
-        if (!MONGOOSE_URI) throw new error("Mongoose_URL is not")
+        if (!MONGOOSE_URI) throw new error("Mongoose_URL is not set")
 
         const conn =await mongoose.connect(process.env.MONGOOSE_URI);
         console.log("MONGOOSE CONNECTED", conn.connection.host);
