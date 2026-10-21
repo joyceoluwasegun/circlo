@@ -1,7 +1,8 @@
  import User from "../model/user.js";
 import bcrypt from "bcryptjs";
 import {generateToken} from "../lib/utilis.js";
- 
+import {ENV} from "../lib/env.js";
+import { sendWelcomeEmail } from "../emails/emailHandler.js";
   
  export const signup = async(req, res) => {
     const { fullName, email, password } = req.body
@@ -48,10 +49,15 @@ import {generateToken} from "../lib/utilis.js";
                 profilePicture: savedUser.profilePicture
             });
 
-        }else{
+            try{
+                await sendWelcomeEmail(savedUser.email, savedUser.fullName, ENV.Clieent_URL);
+            }catch (error) {
+                console.error('Failed to send welcome email:', error);
+            }
+        }   else{
             res.status(400).json({message:"invalid user data"});
         }
-    }catch (error) {
+    }   catch (error) {
         console.error("Error during controller signup:", error);
         res.status(500).json({ message: "Internal server error" });
     }
