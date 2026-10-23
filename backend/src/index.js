@@ -1,5 +1,5 @@
 import express from "express";
-import dotenv from "dotenv";
+import cookieParser from "cookie-parser";
 import path from "path";
 import {connectDB} from "./lib/db.js";
 
@@ -15,6 +15,8 @@ const _dirname = path.resolve();
 const PORT = ENV.PORT || 3000;
 
 app.use(express.json());// req.bodys
+app.use(cookieParser());
+
 
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
