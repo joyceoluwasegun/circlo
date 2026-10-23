@@ -1,9 +1,11 @@
-import User from "../model/user.js";
+import User from "../model/User.js";
 import bcrypt from "bcryptjs";
 import {generateToken} from "../lib/utilis.js";
 import {ENV} from "../lib/env.js";
 import { sendWelcomeEmail } from "../emails/emailHandler.js";
-  
+import cloudinary from "../lib/cloudinary.js";
+
+
  export const signup = async(req, res) => {
     const { fullName, email, password } = req.body
     try{
@@ -97,3 +99,23 @@ export const logout = (_, res) => {
   res.status(200).json({ message: "Logged out successfully" });
 };
 
+export const updateProfile = async (req, res) => {
+
+    try{
+        const{profilePicture} = req.body;
+        if(!profilePicture) return res.status(400).json({message: "Profile Picture is required"});
+
+        const userId = req.user._id
+        const uploadResponse = await cloudinary.uploader.upload(profilePicture)
+        const updatedUser = await User.findByIdAndUpdate(
+            userId,
+            { profilePicture: uploadResponse.secure_url },
+            { new: true }
+    );
+
+    res.status(200).json(updatedUser);
+  } catch (error) {
+    console.log("Error in update profile:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
