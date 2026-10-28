@@ -1,12 +1,26 @@
-import { Route, Routes } from "react-router";
+import { Route, Routes, Navigate } from "react-router";
 import ChatPage from "./pages/ChatPage";
 import LogInPage from "./pages/LogInPage";
 import SignUpPage from "./pages/SignUpPage";
-
+import { useAuthStore } from "./store/useAuthStore";
+import {useEffect} from "react";
+import PageLoader from "./components/pageLoader";
+import { Toaster } from "react-hot-toast";
 
 
 
 function App() {
+  const { checkAuth, isCheckingAuth, authUser } = useAuthStore();
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  console.log({authUser});
+
+  if (isCheckingAuth) return <PageLoader />;
+
+
   return (
     <div className="min-h-screen bg-[#030404] relative flex items-center justify-center p-4 overflow-hidden">
 
@@ -184,10 +198,11 @@ function App() {
       {/* APP ROUTES */}
       <div className="relative z-10 w-full min-h-[calc(100vh-2rem)]">
         <Routes>
-          <Route path="/" element={<ChatPage />} />
-          <Route path="/login" element={<LogInPage />} />
-          <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/" element={authUser ? <ChatPage /> : <Navigate to={"/login"} />} />
+          <Route path="/login" element={!authUser ? <LogInPage /> : <Navigate to={"/"} />} />
+          <Route path="/signup" element={!authUser ? <SignUpPage /> : <Navigate to={"/"} />} />
         </Routes>
+        <Toaster/>
       </div>
 
     </div>
