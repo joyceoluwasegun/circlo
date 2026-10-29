@@ -23,6 +23,13 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
 
+console.log("Current directory:", _dirname);
+console.log(
+  "Frontend build path:",
+  path.join(_dirname, "../frontend/dist")
+);
+console.log("NODE_ENV:", ENV.NODE_ENV);
+
 //make  for deployment
 if (ENV.NODE_ENV === "production"){
     app.use(express.static(path.join(_dirname, "../frontend/dist")));
