@@ -1,9 +1,5 @@
-import React from 'react'
+import AuthPage from "../components/authPage";
 
-function LogInPage() {
-  return (
-    <div>LogInPage</div>
-  )
-}
-
-export default LogInPage
+export default function Login() {
+  return <AuthPage type="login" />;
+};
