@@ -6,6 +6,7 @@ export const useAuthStore = create((set) => ({
   authUser: null,
   isCheckingAuth: true,
   isSigningUp: false,
+  isLoggingIn: false,
 
   checkAuth: async () => {
     try {
@@ -75,9 +76,13 @@ export const useAuthStore = create((set) => ({
 
       toast.success("Logged in successfully");
 
-      get().connectSocket();
+      //get().connectSocket();
     } catch (error) {
-      toast.error(error.response.data.message);
+      console.log("Login error:", error);
+
+      toast.error(
+      error.response?.data?.message ||
+      "Unable to log in. Please try again.")
     } finally {
       set({ isLoggingIn: false });
     }

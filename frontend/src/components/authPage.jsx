@@ -15,14 +15,20 @@ export default function AuthPage({ type = "signup" }) {
     password: "",
   });
 
-  const { signup, isSigningUp } = useAuthStore();
+  const { signup, login, isSigningUp, isLoggingIn } = useAuthStore();
 
   const handleSubmit = (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
+  if (isSignup) {
     signup(formData);
-  };
-
+  } else {
+    login({
+      email: formData.email,
+      password: formData.password,
+    });
+  }
+};
   return (
     <main className="auth-page">
 
@@ -33,44 +39,15 @@ export default function AuthPage({ type = "signup" }) {
 
         {/* Circlo brand */}
         <div className="brand">
-          <div className="circlo-logo">
-            <svg
-                viewBox="0 0 48 48"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-label="Circlo logo"
-            >
-                <circle
-                 cx="24"
-                 cy="24"
-                 r="20"
-                 fill="none"
-                 stroke="#E7BD68"
-                 strokeWidth="2.5"
-                />
-
-                <text
-                 x="24"
-                 y="25"
-                 textAnchor="middle"
-                 dominantBaseline="middle"
-                 fill="#E7BD68"
-                 fontSize="25"
-                 fontWeight="700"
-                 fontFamily="Arial, sans-serif"
-            >
-        C
-      </text>
-    </svg>
-  </div>
-
-          <div>
-            <h2>Circlo</h2>
-
-            <p>
-              Learn <i>•</i> Share <i>•</i> Grow
-            </p>
+            <img
+                src="/circlo-logo.png"
+                alt="Circlo - Learn Share Grow"
+                className="circlo-brand-logo"
+                width="135"
+            />
           </div>
-        </div>
+        
+    
 
         {/* Ambient glows */}
         <div className="glow glow-gold" />
@@ -138,8 +115,8 @@ export default function AuthPage({ type = "signup" }) {
 
         <div className="people-wrapper">
           <img
-            src="/circlo-people.png"
-            alt="Two people collaborating on Circlo"
+            src={isSignup ? "/circlo-people.png" : "/circlo-login.png"}
+            alt={isSignup ? "People collaborating on Circlo" : "Welcome back to Circlo"}
             className="people-image"
           />
         </div>
@@ -194,11 +171,11 @@ export default function AuthPage({ type = "signup" }) {
       <section className="auth-form-section">
 
         <div className="mobile-brand">
-          <div className="circlo-logo">
-            <span>C</span>
-          </div>
-
-          <h2>Circlo</h2>
+          <img
+            src="/circlo-logo.png"
+            alt="Circlo - Learn Share Grow"
+            className="circlo-brand-logo"
+        />
         </div>
 
         <div className="auth-card">
@@ -329,15 +306,24 @@ export default function AuthPage({ type = "signup" }) {
             <button
                 className="submit-button"
                 type="submit"
-                disabled={isSigningUp}
+                disabled={isSigningUp || isLoggingIn}
             >
-                {isSigningUp ? (
-                    "Signing Up..."
+                {isSignup ? (
+                    isSigningUp ? (
+                        "Signing Up..."
+                    ) : (
+                        <>
+                            Sign Up
+                            <ArrowRight size={17} />
+                        </>
+                    )
+                ) : isLoggingIn ? (
+                    "Logging In..."
                 ) : (
-                  <>
-                    Sign Up
-                    <ArrowRight size={17} />
-                  </>
+                    <>
+                        Log In
+                        <ArrowRight size={17} />
+                    </>
                 )}
             </button>
 

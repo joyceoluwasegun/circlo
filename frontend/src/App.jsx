@@ -22,7 +22,7 @@ function App() {
 
 
   return (
-    <div className="min-h-screen bg-[#030404] relative flex items-center justify-center p-4 overflow-hidden">
+    <div className="min-h-screen bg-[#030404] relative overflow-hidden">
 
       {/* BASE BACKGROUND */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_0%_10%,rgba(100,69,28,0.18),transparent_35%),radial-gradient(ellipse_at_95%_90%,rgba(0,100,87,0.20),transparent_35%)] pointer-events-none" />
@@ -196,7 +196,7 @@ function App() {
       <div className="absolute bottom-[14%] left-[17%] size-1 rounded-full bg-[#1D9C8A]/60 shadow-[0_0_12px_2px_rgba(29,156,138,0.3)] pointer-events-none" />
 
       {/* APP ROUTES */}
-      <div className="relative z-10 w-full min-h-[calc(100vh-2rem)]">
+      <div className="relative z-10 w-full min-h-screen">
         <Routes>
           <Route path="/" element={authUser ? <ChatPage /> : <Navigate to={"/login"} />} />
           <Route path="/login" element={!authUser ? <LogInPage /> : <Navigate to={"/"} />} />
