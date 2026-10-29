@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from "lucide-react";
 import {useAuthStore} from "../store/useAuthStore";
-import "./AuthPage.css";
+import "./authPage.css";
 import { Link } from "react-router";
 
 export default function AuthPage({ type = "signup" }) {
