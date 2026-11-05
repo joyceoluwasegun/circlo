@@ -50,7 +50,11 @@ export const useAuthStore = create((set, get) => ({
 
       //get().connectSocket();
     } catch (error) {
-      toast.error(error.response.data.message);
+      console.log("Login error:", error);
+
+      toast.error(
+      error.response?.data?.message ||
+      "Unable to log in. Please try again.")
     } finally {
       set({ isLoggingIn: false });
     }
