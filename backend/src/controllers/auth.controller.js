@@ -12,9 +12,16 @@ import cloudinary from "../lib/cloudinary.js";
         if(!fullName || !email || !password){
             return res.status(400).json({ message: "All fields are required" });
         }
-        if(password.length < 6){
-            return res.status(400).json({message: "Password must be at least 6 characters long"});
+        
+        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$!%&*?]).{8,}$/;
+
+        if (!passwordRegex.test(password)) {
+            return res.status(400).json({
+                message:
+                "Password must be at least 8 characters long and contain an uppercase letter, a lowercase letter, a number, and a special character.",
+            });
         }
+
         // check if emails are valid using regex
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
