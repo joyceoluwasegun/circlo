@@ -16,7 +16,7 @@ const _dirname = path.resolve();
 const PORT = ENV.PORT || 3000;
 
 app.use(cors({origin:ENV.CLIENT_URL, credentials:true}));
-app.use(express.json());// req.bodys
+app.use(express.json());
 app.use(cookieParser());
 
 
