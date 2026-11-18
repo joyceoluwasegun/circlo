@@ -9,8 +9,8 @@ import cors from "cors";
 import authRoutes from "./routes/auth.route.js";
 import messageRoutes from "./routes/message.route.js";
 import {ENV} from "./lib/env.js";
+import {app, server} from "./lib/socket.js";
 
-const app = express();
 const _dirname = path.resolve();
 
 const PORT = ENV.PORT || 3000;
@@ -41,7 +41,7 @@ app.get("*", (req, res) => {
 
 }
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     console.log(`server is running on port: ${PORT}`);
     connectDB();
 });
