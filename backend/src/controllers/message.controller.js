@@ -3,21 +3,15 @@ import User from "../model/User.js";
 
 
 export const getAllContacts = async (req, res) => {
-    try {
-        const loggedInUserId = req.user._id;
-        console.log("Logged-in user ID:", loggedInUserId);
+  try {
+    const loggedInUserId = req.user._id;
+    const filteredUsers = await User.find({ _id: { $ne: loggedInUserId } }).select("-password");
 
-        const filteredUsers = await User.find({
-            _id: { $ne: loggedInUserId }
-        }).select("-password");
-
-        console.log("Filtered users:", filteredUsers);
-
-        res.status(200).json(filteredUsers);
-    } catch (error) {
-        console.log("Error in getAllContacts:", error);
-        res.status(500).json({ message: "Server error" });
-    }
+    res.status(200).json(filteredUsers);
+  } catch (error) {
+    console.log("Error in getAllContacts:", error);
+    res.status(500).json({ message: "Server error" });
+  }
 };
 
 export const getMessagesByUserId = async (req, res) => {
@@ -74,10 +68,7 @@ export const sendMessage = async (req, res) => {
 
     await newMessage.save();
 
-    //const receiverSocketId = getReceiverSocketId(receiverId);
-    ////if (receiverSocketId) {
-    //  io.to(receiverSocketId).emit("newMessage", newMessage);
-    //}
+  
 
     res.status(201).json(newMessage);
   } catch (error) {
