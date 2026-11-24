@@ -4,7 +4,8 @@ import {
     getAllContacts, 
     getMessagesByUserId,
     sendMessage,
-    getChatPartners} from "../controllers/message.controller.js";
+    getChatPartners,
+    toggleReaction} from "../controllers/message.controller.js";
 import {arcjetProtection} from "../middleware/arcjet.middleware.js";
 
 
@@ -13,8 +14,9 @@ router.use(arcjetProtection, protectRoute);
 
 router.get("/contacts", getAllContacts);
 router.get("/chats",  getChatPartners);
-router.get("/:id", protectRoute, getMessagesByUserId);
-router.post("/send/:id", protectRoute, sendMessage);
+router.get("/:id", getMessagesByUserId);
+router.post("/send/:id", sendMessage);
+router.patch("/reaction/:messageId", toggleReaction);
     
 export default router;
 

@@ -82,7 +82,62 @@ export const sendMessage = async (req, res) => {
   }
 };
 
+export const toggleReaction = async (req, res) => {
+  try {
+    const { messageId } = req.params;
+    const { emoji } = req.body;
+    const userId = req.user._id;
 
+    if (!emoji) {
+      return res.status(400).json({ message: "Emoji is required." });
+    }
+
+    const message = await Message.findById(messageId);
+
+    if (!message) {
+      return res.status(404).json({ message: "Message not found." });
+    }
+
+    // Check if this user has already reacted
+    const existingReaction = message.reactions.find(
+      (reaction) => reaction.userId.toString() === userId.toString()
+    );
+
+    if (existingReaction) {
+      if (existingReaction.emoji === emoji) {
+        // Clicking the same emoji removes the reaction
+        message.reactions = message.reactions.filter(
+          (reaction) => reaction.userId.toString() !== userId.toString()
+        );
+      } else {
+        // Selecting another emoji changes the reaction
+        existingReaction.emoji = emoji;
+      }
+    } else {
+      // Add a new reaction
+      message.reactions.push({ userId, emoji });
+    }
+
+    await message.save();
+
+    // Notify both users about the updated message
+    const senderSocketId = getReceiverSocketId(message.senderId.toString());
+    const receiverSocketId = getReceiverSocketId(message.receiverId.toString());
+
+    if (senderSocketId) {
+      io.to(senderSocketId).emit("messageReaction", message);
+    }
+
+    if (receiverSocketId && receiverSocketId !== senderSocketId) {
+      io.to(receiverSocketId).emit("messageReaction", message);
+    }
+
+    res.status(200).json(message);
+  } catch (error) {
+    console.log("Error in toggleReaction:", error.message);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
 
 export const getChatPartners = async (req, res) => {
   try {
