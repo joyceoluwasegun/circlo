@@ -1,13 +1,22 @@
+
 import { useRef, useState } from "react";
 import useKeyboardSound from "../hooks/useKeyboardSound";
 import { useChatStore } from "../store/useChatStore";
 import toast from "react-hot-toast";
-import { ImageIcon, SendIcon, XIcon } from "lucide-react";
+import EmojiPicker from "emoji-picker-react";
+import {
+  ImageIcon,
+  SendIcon,
+  XIcon,
+  SmileIcon,
+} from "lucide-react";
 
 function MessageInput() {
   const { playRandomKeyStrokeSound } = useKeyboardSound();
+
   const [text, setText] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   const fileInputRef = useRef(null);
 
@@ -15,37 +24,57 @@ function MessageInput() {
 
   const handleSendMessage = (e) => {
     e.preventDefault();
+
     if (!text.trim() && !imagePreview) return;
+
     if (isSoundEnabled) playRandomKeyStrokeSound();
 
     sendMessage({
       text: text.trim(),
       image: imagePreview,
     });
+
     setText("");
-    setImagePreview("");
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    setImagePreview(null);
+    setShowEmojiPicker(false);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
+
+    if (!file) return;
+
     if (!file.type.startsWith("image/")) {
       toast.error("Please select an image file");
       return;
     }
 
     const reader = new FileReader();
+
     reader.onloadend = () => setImagePreview(reader.result);
     reader.readAsDataURL(file);
   };
 
   const removeImage = () => {
     setImagePreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  // Handle selected emoji
+  const handleEmojiClick = (emojiData) => {
+    setText((prevText) => prevText + emojiData.emoji);
   };
 
   return (
     <div className="p-4 border-t border-slate-700/50">
+
       {imagePreview && (
         <div className="max-w-3xl mx-auto mb-3 flex items-center">
           <div className="relative">
@@ -54,6 +83,7 @@ function MessageInput() {
               alt="Preview"
               className="w-20 h-20 object-cover rounded-lg border border-slate-700"
             />
+
             <button
               onClick={removeImage}
               className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-slate-200 hover:bg-slate-700"
@@ -65,7 +95,47 @@ function MessageInput() {
         </div>
       )}
 
-      <form onSubmit={handleSendMessage} className="max-w-3xl mx-auto flex space-x-4">
+      <form
+        onSubmit={handleSendMessage}
+        className="max-w-3xl mx-auto flex space-x-4 relative"
+      >
+
+        {/* Emoji Picker */}
+        {showEmojiPicker && (
+          <div className="absolute bottom-full left-0 mb-2 z-50 shadow-xl">
+
+            {/* Close Emoji Picker Button */}
+            <button
+              type="button"
+              onClick={() => setShowEmojiPicker(false)}
+              className="absolute -top-3 -right-3 z-50 bg-slate-800 text-slate-300 hover:text-white rounded-full p-1 shadow-md"
+            >
+              <XIcon className="w-4 h-4" />
+            </button>
+
+            <EmojiPicker
+              onEmojiClick={handleEmojiClick}
+              width={320}
+              height={350}
+            />
+
+          </div>
+        )}
+
+        {/* Emoji Button */}
+        <button
+          type="button"
+          onClick={() => setShowEmojiPicker((prev) => !prev)}
+          className={`bg-slate-800/50 rounded-lg px-3 transition-colors ${
+            showEmojiPicker
+              ? "text-cyan-500"
+              : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <SmileIcon className="w-5 h-5" />
+        </button>
+
+        {/* Message Input */}
         <input
           type="text"
           value={text}
@@ -77,6 +147,7 @@ function MessageInput() {
           placeholder="Type your message..."
         />
 
+        {/* Image Upload */}
         <input
           type="file"
           accept="image/*"
@@ -94,6 +165,8 @@ function MessageInput() {
         >
           <ImageIcon className="w-5 h-5" />
         </button>
+
+        {/* Send Button */}
         <button
           type="submit"
           disabled={!text.trim() && !imagePreview}
@@ -101,8 +174,10 @@ function MessageInput() {
         >
           <SendIcon className="w-5 h-5" />
         </button>
+
       </form>
     </div>
   );
 }
+
 export default MessageInput;
