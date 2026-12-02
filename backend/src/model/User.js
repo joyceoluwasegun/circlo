@@ -20,7 +20,11 @@ const userSchema = new mongoose.Schema({
     profilePicture : {
         type : String,
         default : ""
-    }
+    },
+    profilePicturePublicId: {
+        type: String,
+        default: "",
+    },
  },
  {timestamps : true}// createdAt and updatedAT)
 ); 

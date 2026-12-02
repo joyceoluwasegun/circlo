@@ -106,23 +106,71 @@ export const logout = (_, res) => {
   res.status(200).json({ message: "Logged out successfully" });
 };
 
+
 export const updateProfile = async (req, res) => {
+  let uploadResponse;
 
-    try{
-        const{profilePicture} = req.body;
-        if(!profilePicture) return res.status(400).json({message: "Profile Picture is required"});
+  try {
+    const { profilePicture } = req.body;
 
-        const userId = req.user._id
-        const uploadResponse = await cloudinary.uploader.upload(profilePicture)
-        const updatedUser = await User.findByIdAndUpdate(
-            userId,
-            { profilePicture: uploadResponse.secure_url },
-            { new: true }
+    if (!profilePicture) {
+      return res.status(400).json({
+        message: "Profile Picture is required",
+      });
+    }
+
+    const userId = req.user._id;
+
+    // Get the user's existing profile picture details
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // Upload the new profile picture
+    uploadResponse = await cloudinary.uploader.upload(profilePicture);
+
+    // Save the new picture URL and public ID
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        profilePicture: uploadResponse.secure_url,
+        profilePicturePublicId: uploadResponse.public_id,
+      },
+      { new: true }
     );
 
+    // Delete the previous profile picture
+    if (user.profilePicturePublicId) {
+      try {
+        await cloudinary.uploader.destroy(
+          user.profilePicturePublicId
+        );
+      } catch (deleteError) {
+        console.log("Error deleting old profile picture:", deleteError);
+      }
+    }
+
     res.status(200).json(updatedUser);
+
   } catch (error) {
+    // Remove the newly uploaded image if the update fails
+    if (uploadResponse?.public_id) {
+      await cloudinary.uploader.destroy(uploadResponse.public_id)
+        .catch((deleteError) =>
+          console.log("Error cleaning up new image:", deleteError)
+        );
+    }
+
     console.log("Error in update profile:", error);
-    res.status(500).json({ message: "Internal server error" });
+
+    res.status(500).json({
+      message: "Internal server error",
+    });
   }
 };
+
+  
