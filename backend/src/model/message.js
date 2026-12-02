@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const messageSchema = new mongoose.Schema(
@@ -7,32 +8,39 @@ const messageSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+
     receiverId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
+
     text: {
       type: String,
       trim: true,
       maxlength: 2000,
     },
+
     image: {
       type: String,
     },
-    reactions: [
-  {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+
+    reactions: {
+      type: [
+        {
+          userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+          },
+          emoji: {
+            type: String,
+            required: true,
+          },
+        },
+      ],
+      default: [],
     },
-    emoji: {
-      type: String,
-      required: true,
-    },
-  },
-],
   },
   { timestamps: true }
 );
